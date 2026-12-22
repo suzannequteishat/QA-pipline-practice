@@ -1,0 +1,68 @@
+yml
+name: Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check home page is up
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/)
+          echo "Status: $status"
+          test "$status" = "200"
+
+      - name: Check posts API returns data
+        run: |
+          curl -sf --max-time 10 https://jsonplaceholder.typicode.com/posts/1 | grep -q '"id": 1'
+
+      - name: Check missing resource returns 404
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/posts/99999)
+          test "$status" = "404"
+
+Each step fails the pipeline if its last command returns a non-zero exit code. Replace the URLs with your own application's.
+
+Option 2: Pytest smoke tests (matches the pytest setup)
+
+This runs only the tests you marked @pytest.mark.smoke.
+
+yaml
+name: Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run smoke tests
+        run: pytest -m smoke --html=smoke-report.html --self-contained-html
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: smoke-report.html
