@@ -1,0 +1,24 @@
+json
+{
+  "info": {
+    "name": "Smoke test",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Echo GET returns 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "https://postman-echo.com/get" }
+    }
+  ]
+}
