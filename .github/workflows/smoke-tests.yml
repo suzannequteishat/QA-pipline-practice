@@ -20,7 +20,7 @@ jobs:
         run: |
           curl -sf --max-time 10 https://jsonplaceholder.typicode.com/posts/1 | grep -q '"id": 1'
 
-      - name: Check missing resource returns 200
+      - name: Check missing resource returns 404
         run: |
           status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/posts/99999)
-          test "$status" = "200"
+          test "$status" = "404"
