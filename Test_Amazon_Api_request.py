@@ -1,4 +1,4 @@
-API test for email  login site
+API test for Amazon site
 import requests
 
 URL = "https://unagi.amazon.com/1/events/com.amazon.csm.nexusclient.prod"
