@@ -24,3 +24,48 @@ jobs:
         run: |
           status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/posts/99999)
           test "$status" = "404"
+api-test
+name: Smoke & API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check home page is up
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/)
+          echo "Status: $status"
+          test "$status" = "200"
+
+      - name: Check posts API returns data
+        run: |
+          curl -sf --max-time 10 https://jsonplaceholder.typicode.com/posts/1 | grep -q '"id": 1'
+
+      - name: Check missing resource returns 404
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://jsonplaceholder.typicode.com/posts/99999)
+          test "$status" = "404"
+
+  api-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pytest requests
+
+      - name: Run Amazon API pytest
+        run: pytest Test_Amazon_Api_request.py -v
